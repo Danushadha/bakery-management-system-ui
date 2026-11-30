@@ -1,0 +1,104 @@
+.overlayDiv{
+
+    position: fixed;
+    inset:0;
+    display: flex;
+    background: linear-gradient( rgba(35, 94, 18, 0.7), rgba(228, 231, 21, 0.7));
+    z-index: 60;
+    justify-content: center;
+    align-items: center;
+}
+
+.model{
+
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    width: 60%;
+    max-width: calc(100% - 10px);
+    height:450px;
+    
+    background: linear-gradient(to right, rgba(15, 61, 2, 0.7), rgba(90, 92, 2, 0.7));
+     padding: 20px;
+
+}
+
+.modelHeader{
+    text-align: center;
+}
+.modelBody{
+    display: flex;
+    height: 300px;
+   
+    justify-content: start;
+    align-items: center;
+    padding-top:20px; 
+}
+
+.modelBodyleft{
+    flex: 1;
+   
+}
+.modelBodyright img {
+    width: 450px;
+
+
+}
+.modelFooter{
+    display: flex;
+    justify-content: center;
+}
+
+.ClsBtn{
+
+    outline: none;
+    background: transparent;
+    width: 160px;
+    height: 40px;
+    color: #fff;
+    font-size: 1.2rem;
+    border: 2px solid #fff; 
+    border-radius: 20px;
+    
+
+}
+.ClsBtn:hover{
+    background: #fff;
+    color:  rgba(182, 201, 152, 8)
+}
+
+
+@media (max-width: 1024px){
+
+    .model{
+        width: 80%;
+        height: auto;
+    }
+
+    .modelBody{
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        height: 400px;
+       
+    }
+    
+.modelBodyright{
+    flex: 1;
+    max-height: 370px;
+   margin-top: 200px;
+    }
+
+.modelBodyright img {
+    width: 450px;
+    
+    position: absolute;
+    top: 270px;
+    left: 110px;
+
+}
+
+
+}

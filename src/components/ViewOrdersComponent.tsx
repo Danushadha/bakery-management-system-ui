@@ -52,6 +52,7 @@ function ViewOrdersComponent() {
             console.log("serched Order", response.data)
 
             setSearchedOrder(response.data)
+            setSelectedOrder(null)
 
         } catch (error) {
 
@@ -201,7 +202,19 @@ function ViewOrdersComponent() {
                                             Vehicle Rent :- Rs. {Number(selectedOrder.vehicleRent).toFixed(2)}
                                         </p>
                                     )}
-                                    <p>Grand Total :-  Rs {Number(selectedOrder.grandTotal).toFixed(2)}</p>
+
+                                    <p>Sub Total :-  Rs {Number(selectedOrder.grandTotal).toFixed(2)}</p>
+
+                                    {selectedOrder.returnOrderResponseDTO ?
+                                        (<p>Return Total :-  Rs {Number(selectedOrder ?.returnOrderResponseDTO ?.grandRtnTotal).toFixed(2)}</p>)
+                                        : (<p>Return Total :-  Rs {Number(0).toFixed(2)}</p>)
+                                    }
+
+                                    <p>Grand Total :-  Rs {(
+                                        Number(selectedOrder.grandTotal) -
+                                        Number(selectedOrder.returnOrderResponseDTO ?.grandRtnTotal ?? 0)).toFixed(2)
+
+                                    }</p>
 
                                 </div>
                             </div>
@@ -279,6 +292,59 @@ function ViewOrdersComponent() {
                                     )}
 
                                 </div>
+
+
+                                <div className={styles.returnDiv}>
+                                    <h4>Return Items</h4>
+
+
+                                    <table className={styles.itemTable}>
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Item Name</th>
+                                                <th>Unit Price</th>
+                                                <th>Qty</th>
+                                                <th>Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+                                            {selectedOrder.returnOrderResponseDTO ?.returnItemsResponseDTOS &&
+                                                selectedOrder.returnOrderResponseDTO.returnItemsResponseDTOS.length > 0 ? (
+
+                                                    selectedOrder.returnOrderResponseDTO.returnItemsResponseDTOS.map((item, index) => (
+
+                                                        <tr key={index}>
+                                                            <td>{index + 1}</td>
+                                                            <td>{item.itemName}</td>
+                                                            <td>@ Rs. {Number(item.price).toFixed(2)}</td>
+                                                            <td>{item.returnQty}</td>
+                                                            <td>{Number(item.lineTotal).toFixed(2)}</td>
+                                                        </tr>
+
+                                                    ))
+
+                                                ) : (<>
+                                                    <tr></tr><tr></tr><tr></tr><tr></tr><tr></tr><tr></tr>
+                                                    <tr>
+                                                        <td colSpan={5}><h3>No Return Items For This Order</h3></td>
+                                                    </tr>
+
+                                               </> )}
+
+
+
+
+                                        </tbody>
+                                    </table>
+
+                                </div>
+
+
+
+
+
 
                             </div>
                             <div className={styles.buttonPannel}>

@@ -34,7 +34,8 @@ const PrintOrder = forwardRef<HTMLDivElement, PrintOrderProps>(({ printOrder }, 
 
     const hasMorning = printOrder.morningItemsResponseDto.some(item => Number(item.qty) > 0)
     const hasEvening = printOrder.eveningItemsResponseDto.some(item => Number(item.qty) > 0)
-    const hasVhclRnt = printOrder.vehicleRent > 0
+    const hasReturns = printOrder.returnOrderResponseDTO != null
+   
 
     const getShiftDisplay = () => {
 
@@ -140,19 +141,6 @@ const PrintOrder = forwardRef<HTMLDivElement, PrintOrderProps>(({ printOrder }, 
 
                 </div>
 
-                <div className={styles.moriningToaldiv}>
-
-                    {hasMorning && (
-                        <>
-                            <p><strong>Morning Total</strong> </p>
-
-                            {Number(printOrder.morningTotal).toFixed(2)}
-                        </>
-
-                    )}
-
-
-                </div>
 
 
                 {/* Evening table */}
@@ -211,40 +199,90 @@ const PrintOrder = forwardRef<HTMLDivElement, PrintOrderProps>(({ printOrder }, 
                     </>
                 )}
 
-                <div className={styles.eveningToaldiv}>
-
-                    {hasEvening && (
-                        <>
-                            <p><strong>Evening Total</strong> </p>
-
-                            {Number(printOrder.eveningTotal).toFixed(2)}
+                {/* Return table */}
 
 
-                        </>
+                {hasReturns && (
 
-                    )}
+                    <>
+                        <div className={styles.itemDiv}>
+
+
+                            <p><strong><em>Return Items</em></strong></p>
 
 
 
-                </div>
-                <div className={styles.hasVhclRntDiv}>
 
-                    {hasVhclRnt && (
-                        <>
-                            <p><strong>Vehicle Rent</strong> </p>
+                            <table className={styles.itemTable}>
 
-                            {Number(printOrder.vehicleRent).toFixed(2)}
+                                <thead>
+                                    <tr>
+                                        <th>Item Name</th>
+                                        <th>Unit Price</th>
+                                        <th>Qty</th>
+                                        <th>Total</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+                                    {printOrder.returnOrderResponseDTO ?.returnItemsResponseDTOS &&
+                                        printOrder.returnOrderResponseDTO.returnItemsResponseDTOS.length > 0 ? (
+
+                                            printOrder.returnOrderResponseDTO.returnItemsResponseDTOS.map((item, index) => (
+
+                                                <tr key={index}>
+
+                                                    <td>{item.itemName}</td>
+                                                    <td>@ Rs. {Number(item.price).toFixed(2)}</td>
+                                                    <td>{item.returnQty}</td>
+                                                    <td>{Number(item.lineTotal).toFixed(2)}</td>
+                                                </tr>
+
+                                            ))
+
+                                        ) : (
+
+                                            <tr>
+                                                <td colSpan={5}><h2>No return items for this order</h2></td>
+                                            </tr>
+
+                                        )}
+                                </tbody>
+
+                            </table>
 
 
-                        </>
-                    )}
-                </div>
-                <div className={styles.grdtotalDiv}>
 
-                    <p><strong>Grand Total</strong> </p>
 
-                    {Number(printOrder.grandTotal).toFixed(2)}
 
+
+                        </div>
+                    </>
+                )}
+
+                <div className={styles.totalDivs}>
+                    <p><strong>Morning Total (+):- </strong><span className={styles.rightDiv}>Rs. {Number(printOrder.morningTotal).toFixed(2)}</span></p>
+                    <p><strong> Evening Total  (+):- </strong><span className={styles.rightDiv}>Rs. {Number(printOrder.eveningTotal).toFixed(2)}</span></p>
+                    <p> <strong> Vehicle Rent  (+) :- </strong><span className={styles.rightDiv}>  Rs. {Number(printOrder.vehicleRent).toFixed(2)}</span></p>
+                   
+                    <div className={styles.singleLineSep}></div>
+                    <p><strong> Sub Total :- <span className={styles.rightDiv}>Rs. {Number(printOrder.grandTotal).toFixed(2)}</span></strong></p>
+
+                    <p>Return Total (-):-  <span className={styles.rightDiv}>Rs {Number(printOrder ?.returnOrderResponseDTO ?.grandRtnTotal ?? 0).toFixed(2)}</span></p>
+
+                    <div className={styles.singleLineSep}></div>
+                    <p><strong> Grand Total :- Rs.<span className={styles.rightDiv}>
+                    {
+                            (
+                                Number(printOrder.grandTotal) -
+                                Number(printOrder ?.returnOrderResponseDTO ?.grandRtnTotal ?? 0)
+                            ).toFixed(2)}</span></strong></p>
+
+
+                    <div className={styles.singleLineSep}></div>
+                    <div className={styles.singleLineSep}></div>
                 </div>
 
                 <div className={styles.signatureDiv}>

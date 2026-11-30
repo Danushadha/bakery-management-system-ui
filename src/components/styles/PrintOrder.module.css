@@ -87,34 +87,25 @@ text-align: left;
     text-align: right;
 }
 
-.moriningToaldiv{
-    display: flex;
-    justify-content: space-between;
-    padding: 5px;
-    border-bottom: 2px solid black;
-}
 
-.eveningToaldiv{
-    display: flex;
-    justify-content: space-between;
-    padding: 5px;
-}
-.hasVhclRntDiv{
-    display: flex;
-    justify-content: space-between;
-    padding: 5px;
-
-}
-
-.grdtotalDiv{
+.totalDivs{
 
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+   
     padding: 5px;
-    border-bottom: 2px solid black;
+    width: 100%;
+ }
 
+.singleLineSep{
+    margin-top: 2px;
+    width:100%;
+    border:1px solid #000;
 }
-
+.rightDiv{
+   float: right;
+    
+}
 .signatureDiv{
     display: flex;
     justify-content: space-between;

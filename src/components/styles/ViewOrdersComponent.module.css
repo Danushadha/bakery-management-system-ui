@@ -183,24 +183,49 @@
 .itemsDiv{
     display: flex;
     flex-direction: row;
-    
-    height: 250px;
-   
+    width: 100%;
+    height: 260px;
+    overflow-x: auto;
+    overflow-y: hidden;
 }
 .morningDiv{
-    flex: 1;
+    flex: 0 0 330px;
+    width: 550px;
     border-right: 2px solid #fff;
     overflow-x: auto;
 }
 .eveningDiv{
-    flex: 1;
+    flex: 0 0 330px;
+    width: 550px;
     margin-left: 10px;
     overflow-x: auto;
+    border-right: 2px solid #fff;
+}
+.returnDiv{
+
+    flex: 0 0 330px;
+    width: 550px;
+    margin-left: 10px;
+    overflow-x: auto;
+   
+
 }
 .itemTable{
     width: 100%;
+    
 }
-.morningDiv h4, .eveningDiv h4{
+.itemTable thead th:nth-child(5),
+.itemTable tbody td:nth-child(5){
+    
+    
+    text-align: right;
+
+}
+.itemTable tbody td:nth-child(4){
+    text-align: center;
+
+}
+.morningDiv h4, .eveningDiv h4, .returnDiv h4{
     text-align: center;
     padding-bottom: 10px;
 }
@@ -276,5 +301,12 @@
 }
 .orderSelectDiv h3{
 font-size: 2rem; 
+}
+
+.orderInfo{
+    flex-wrap: wrap;
+}
+.orderTotals{
+    flex-wrap: wrap;
 }
 }

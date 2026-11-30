@@ -46,6 +46,16 @@ export interface OrderedItemsResponseDto {
     qty: number;
     shift: string;
 }
+export interface ReturnOrderResponseDTO {
+    grandRtnTotal: number;
+    totalRtnQty: number;
+    returnItemsResponseDTOS: {
+        itemName: string;
+        returnQty: number;
+        price: number;
+        lineTotal: number;
+    }[];
+}
 
 export interface OrderResponseDto{
     id:number;
@@ -61,6 +71,7 @@ export interface OrderResponseDto{
     
     morningItemsResponseDto: OrderedItemsResponseDto[];
     eveningItemsResponseDto: OrderedItemsResponseDto[];
+    returnOrderResponseDTO?: ReturnOrderResponseDTO | null;
 }
 
 export interface PrintOrderData{
@@ -77,4 +88,63 @@ export interface PrintOrderData{
     grandTotal:number;
     morningItemsResponseDto:OrderedItemsResponseDto[];
     eveningItemsResponseDto:OrderedItemsResponseDto[];
+    returnOrderResponseDTO?: ReturnOrderResponseDTO | null;
+}
+
+export interface CombinedReturnItems{
+    id:number;
+    itemName:string;
+    price:number;
+    morningQty:number;
+    eveningQty:number;
+    totalQty:number;
+}
+
+
+export interface ReturnOrderData {
+
+    orderId: number | null,
+    orderNo: string,
+    morningItems: ItemData[],
+    eveningItems: ItemData[],
+    vehicle: VehicleDtls | null,
+    orderDate: string
+}
+
+export interface ReturnOrderConfirmDto{
+    grandReturnTotal:number;
+    totalReturnQty:number;
+    
+}
+export interface ReturnItemModalProps {
+
+    openModel: boolean,
+    closeModel: () => void,
+    savedOrder: ReturnOrderData
+    onRtnSaved: (details: ReturnOrderConfirmDto) => void;
+    
+}
+export interface ReturnOrderConfirmationModuleProps{
+    openModel: boolean,
+    isLoading:boolean,
+    isClose: () => void,
+    rtnOrder: ReturnOrderConfirmDto
+    
+
+}
+export interface ReturnITems extends CombinedReturnItems{
+
+    returnQty:number |"";
+}
+
+export interface ReturnIemRequests{
+    itemId:number;
+    returnQty:number;
+
+}
+
+export interface ReturnIemRequestDto {
+    orderId:number;
+    returnItems:ReturnIemRequests[];
+
 }

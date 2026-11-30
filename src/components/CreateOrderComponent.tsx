@@ -1,7 +1,7 @@
 import styles from "./styles/CreateOrderComponent.module.css"
 import { useState, useEffect, useRef } from "react"
 import { useReactToPrint } from "react-to-print"
-import type { ItemData, VehicleDtls, PrintOrderData } from "../utils/type"
+import type { ItemData, VehicleDtls, PrintOrderData, ReturnOrderConfirmDto, ReturnOrderResponseDTO } from "../utils/type"
 import { getAllItems } from "../api/itemApi"
 import { getAllVcl } from "../api/vhclApi"
 import { saveMorningOrder } from "../api/orderApi"
@@ -10,6 +10,7 @@ import { getOrderByVehicleAndDate } from "../api/orderApi"
 import { getCloseAndInvoiceDtls } from "../api/orderApi"
 import PrintOrder from "../components/PrintOrder"
 import OrderConfirmationModal from "../components/OrderConfirmationModal"
+import ReturnItemModal from "../components/ReturnItemModal"
 
 
 
@@ -23,12 +24,17 @@ function CreateOrderComponent() {
     const [isEveningSaved, setIsEveningSaved] = useState(false);
 
     const [savingShift, setSavingShift] = useState<"morning" | "evening" | null>(null)
-    const [saveSucess, setSaveSuccess] = useState (false)
-    const [confirmationOrderNo , setConfirmationOrderNo] = useState("")
+    const [saveSucess, setSaveSuccess] = useState(false)
+    const [confirmationOrderNo, setConfirmationOrderNo] = useState("")
+    const [openRtnModel, setOpenRtnModel] = useState(false)
+
+    const [savedRtnOrd, setSavedRtnOrd] = useState<ReturnOrderConfirmDto | null>(null)
 
     const isSaving = savingShift !== null;
 
     const saveLockRef = useRef(false)
+
+
 
 
     const [printOrder, setPrintOrder] = useState<PrintOrderData | null>(null)
@@ -47,6 +53,7 @@ function CreateOrderComponent() {
         eveningTotal: null as number | null,
         vehicleRent: null as number | null,
         grandTotal: null as number | null,
+        returnOrder: null as ReturnOrderResponseDTO | null
 
 
     })
@@ -121,7 +128,7 @@ function CreateOrderComponent() {
     }
     const handleSelectVehicle = async (vehicle: VehicleDtls) => {
         console.log("1. Selected date before vehicle selection:", order.orderDate);
-       
+
         if (!order.orderDate) {
             return alert("Select a Date First")
         }
@@ -139,7 +146,7 @@ function CreateOrderComponent() {
 
         try {
 
-            const response = await getOrderByVehicleAndDate(vehicle.id , order.orderDate)
+            const response = await getOrderByVehicleAndDate(vehicle.id, order.orderDate)
             console.log("Today Order Response");
             console.log(response.data);
 
@@ -202,7 +209,7 @@ function CreateOrderComponent() {
             orderNo: savedOrder.orderNo,
             vehicle: savedOrder.vehicle,
             orderStatus: savedOrder.status,
-            
+
             morningItems: prev.morningItems.map(item => ({
                 ...item,
                 qty: MqtyMap.get(item.id) ?? 0
@@ -213,6 +220,30 @@ function CreateOrderComponent() {
                 qty: EqtyMap.get(item.id) ?? 0
             }))
         }))
+
+        if (savedOrder.returnOrderResponseDTO != null) {
+            setSavedRtnOrd({
+                grandReturnTotal: savedOrder.returnOrderResponseDTO.grandRtnTotal,
+                totalReturnQty: savedOrder.returnOrderResponseDTO.totalRtnQty
+
+            })
+            //sending back and forth  to model and parent 
+            setOrder(prev => ({
+                ...prev,
+                returnOrder: savedOrder.returnOrderResponseDTO
+            }))
+        }
+        else {
+
+            setSavedRtnOrd(null)
+
+            setOrder(prev => ({
+                ...prev,
+                returnOrder: null
+            }));
+        }
+
+
 
         setPrintOrder(savedOrder)
 
@@ -239,6 +270,7 @@ function CreateOrderComponent() {
             })),
         }))
 
+        setSavedRtnOrd(null)
     }
 
 
@@ -389,12 +421,14 @@ function CreateOrderComponent() {
     const vehicleRent = getVehicleRentDisplay();
     const grandTotal = morningTotal + eveningTotal + vehicleRent;
 
+    const finalGrandTotal = grandTotal - Number(savedRtnOrd ?.grandReturnTotal ?? 0)
+
 
 
 
     const saveorderMorning = async () => {
 
-        if (saveLockRef.current) return 
+        if (saveLockRef.current) return
 
         if (!order.vehicle) {
             alert("Please select a vehicle...");
@@ -462,7 +496,7 @@ function CreateOrderComponent() {
                 })
             }))
 
-            
+
 
 
 
@@ -474,9 +508,9 @@ function CreateOrderComponent() {
             console.log("Morning order saved failed", error)
         }
 
-        finally{
-           
-            saveLockRef.current=false
+        finally {
+
+            saveLockRef.current = false
             setSavingShift(null)
         }
 
@@ -485,7 +519,7 @@ function CreateOrderComponent() {
 
     const saveOrderEvening = async () => {
 
-        if(saveLockRef.current) return
+        if (saveLockRef.current) return
 
         if (!order.vehicle) {
             alert("Please select a vehicle.");
@@ -547,7 +581,7 @@ function CreateOrderComponent() {
 
             if (savedOrder) {
 
-                
+
             }
 
             setIsEveningSaved(true)
@@ -558,7 +592,7 @@ function CreateOrderComponent() {
             console.log(error)
         }
 
-        finally{
+        finally {
 
             setSavingShift(null);
             saveLockRef.current = false;
@@ -647,19 +681,45 @@ function CreateOrderComponent() {
     })
 
 
+    const handleReturn = () => {
 
+        if (!order.orderId) {
+
+            alert("There's no Saved order")
+            return
+        }
+
+        // if(order.orderStatus=="CLOSE"){
+        //     alert("Order already closed")
+        //     return
+        // }
+
+        setOpenRtnModel(true)
+
+    }
 
     return (
         <>
 
-        <OrderConfirmationModal 
-        
-        isOpen={isSaving || saveSucess} 
-        isLoading = {isSaving}
-        orderNo = {confirmationOrderNo}
-        isClose ={() =>setSaveSuccess(false)}
+            <OrderConfirmationModal
 
-        />
+                isOpen={isSaving || saveSucess}
+                isLoading={isSaving}
+                orderNo={confirmationOrderNo}
+                isClose={() => setSaveSuccess(false)}
+
+            />
+
+            <ReturnItemModal
+
+                openModel={openRtnModel}
+                closeModel={() => setOpenRtnModel(false)}
+                savedOrder={order}
+                onRtnSaved={setSavedRtnOrd}
+
+            />
+
+
 
             <PrintOrder ref={printRef} printOrder={printOrder} />
 
@@ -781,8 +841,8 @@ function CreateOrderComponent() {
 
                         </div>
                         <div className={styles.btnPnl}>
-                            <button className={styles.shiftBtn} disabled={isSaving||!order.orderId || order.orderStatus === "CLOSE"} onClick={() => setIsMorningSaved(false)} >Edit</button>
-                            <button className={styles.shiftBtn} onClick={saveorderMorning} disabled={isSaving ||isMorningSaved || order.orderStatus === "CLOSE"}>Save</button>
+                            <button className={styles.shiftBtn} disabled={isSaving || !order.orderId || order.orderStatus === "CLOSE"} onClick={() => setIsMorningSaved(false)} >Edit</button>
+                            <button className={styles.shiftBtn} onClick={saveorderMorning} disabled={isSaving || isMorningSaved || order.orderStatus === "CLOSE"}>Save</button>
 
                         </div>
 
@@ -894,6 +954,7 @@ function CreateOrderComponent() {
 
 
                     </div>
+
                     <div className={styles.indShftTtlPnl}>
 
                         <div className={styles.indShftTtlPnlIcn}>
@@ -904,8 +965,57 @@ function CreateOrderComponent() {
                         </div>
 
                         <div className={styles.indShftTtlPnlTxt}>
-                            <p>Grand Total <br />(Both Shifts &  Vehicle Rent) </p>
+                            <p>Sub Total <br />(Both Shifts &  Vehicle Rent) </p>
                             <h1>Rs. {grandTotal.toFixed(2)}</h1>
+
+                        </div>
+
+
+                    </div>
+                    <div className={styles.indShftTtlPnl}>
+
+                        <div className={styles.indShftTtlPnlIcn}>
+
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                strokeWidth="1.5"
+                                stroke="currentColor"
+                                className={styles.shftIcn}
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"
+                                />
+                            </svg>
+
+                        </div>
+
+                        <div className={styles.indShftTtlPnlTxt}>
+                            <p>Total Returns </p>
+                            <p>{Number(savedRtnOrd ?.totalReturnQty ?? 0)} Items</p>
+                            <h1>Rs. {Number(savedRtnOrd ?.grandReturnTotal ?? 0).toFixed(2)}</h1>
+
+                        </div>
+
+
+                    </div>
+
+                    <div className={styles.indShftTtlPnl}>
+
+                        <div className={styles.indShftTtlPnlIcn}>
+
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className={styles.shftIcn}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008Zm0 2.25h.008v.008H8.25V13.5Zm0 2.25h.008v.008H8.25v-.008Zm0 2.25h.008v.008H8.25V18Zm2.498-6.75h.007v.008h-.007v-.008Zm0 2.25h.007v.008h-.007V13.5Zm0 2.25h.007v.008h-.007v-.008Zm0 2.25h.007v.008h-.007V18Zm2.504-6.75h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V13.5Zm0 2.25h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V18Zm2.498-6.75h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V13.5ZM8.25 6h7.5v2.25h-7.5V6ZM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 0 0 2.25 2.25h10.5a2.25 2.25 0 0 0 2.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0 0 12 2.25Z" />
+                            </svg>
+
+                        </div>
+
+                        <div className={styles.indShftTtlPnlTxt}>
+                            <p>Grand Total <br />(Sub Total - Return Total) </p>
+                            <h1>Rs. {finalGrandTotal.toFixed(2)}</h1>
 
                         </div>
 
@@ -914,6 +1024,7 @@ function CreateOrderComponent() {
 
                 </div>
                 <div className={styles.mainBtnPannel}>
+                    <button className={styles.mainBtnPannelBtn} onClick={handleReturn}>Returns</button>
                     <button className={styles.mainBtnPannelBtn} onClick={() => closeOrder()} >Close Order</button>
                     <button className={styles.mainBtnPannelBtn} onClick={handlePrint}>Print Order</button>
 
