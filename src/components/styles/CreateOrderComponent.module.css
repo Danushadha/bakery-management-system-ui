@@ -425,6 +425,7 @@ input[type="number"] {
 
     .mainBtnPannel{
         display: flex;
+        min-height: auto;
         justify-content: space-between;
         margin-top:150px;
        

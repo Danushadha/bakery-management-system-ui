@@ -227,7 +227,9 @@ function CreateOrderComponent() {
                 totalReturnQty: savedOrder.returnOrderResponseDTO.totalRtnQty
 
             })
-            //sending back and forth  to model and parent 
+            
+            //setting the value of returns what coming from DB backnd 
+            
             setOrder(prev => ({
                 ...prev,
                 returnOrder: savedOrder.returnOrderResponseDTO
@@ -1031,6 +1033,7 @@ function CreateOrderComponent() {
                 </div>
 
             </div>
+            
 
         </>
     )
