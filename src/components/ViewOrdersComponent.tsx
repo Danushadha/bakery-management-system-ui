@@ -237,6 +237,7 @@ function ViewOrdersComponent() {
         finally {
 
             setPdfBlkGenerating(false)
+            console.log("zip generated sucessfullty")
 
         }
 
