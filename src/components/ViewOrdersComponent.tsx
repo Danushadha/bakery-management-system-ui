@@ -8,7 +8,7 @@ import PrintOrder from "../components/PrintOrder"
 import ViewPdf from "../components/ViewOrderPdfComp"
 import { useReactToPrint } from "react-to-print"
 import html2pdf from "html2pdf.js";
-
+import JSzip from "jszip"
 
 function ViewOrdersComponent() {
 
@@ -16,8 +16,12 @@ function ViewOrdersComponent() {
     const [endDate, setEndtDate] = useState<Date | null>(null)
     const [searchedOrder, setSearchedOrder] = useState<OrderResponseDto[]>([])
     const [selectedOrder, setSelectedOrder] = useState<OrderResponseDto | null>(null)
+
+    const [pdfBlkGenerating, setPdfBlkGenerating] = useState(false)
     const printRef = useRef<HTMLDivElement>(null)
     const pdfRef = useRef<HTMLDivElement>(null)
+
+    const blkPdf = useRef<HTMLDivElement>(null)
 
 
     const searchOrders = async () => {
@@ -115,12 +119,162 @@ function ViewOrdersComponent() {
         }
     };
 
+    const handleDownloadallPdf = async () => {
+
+        if (searchedOrder.length === 0) {
+
+            alert("No Searched order available to return")
+            return
+
+        }
+
+        if (!blkPdf.current) {
+            alert("PDF Container not available")
+
+            return
+        }
+
+        setPdfBlkGenerating(true)
+
+        const zip = new JSzip()
+
+        const pdfContainers = blkPdf.current.querySelectorAll<HTMLElement>("[data-monthly-pdf]")
+
+        const options = {
+            margin: 0,
+            image: {
+                type: "jpeg" as const,
+                quality: 1
+            },
+            html2canvas: {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#ffffff"
+            },
+            jsPDF: {
+                unit: "mm",
+                format: "a4",
+                orientation: "portrait" as const
+            },
+            pagebreak: {
+                mode: ["css", "legacy"]
+            }
+        }
+
+        try {
+
+            for (let i = 0; i < pdfContainers.length; i++) {
+
+                const container = pdfContainers[i]
+                const element = container.firstElementChild as HTMLElement | null
+
+                if (!element) continue
+
+                // Temporarily display the PDF component to create
+
+                const previousDisplay = element.style.display
+
+                element.style.display = "block"
+
+                try {
+
+                    const pdfBlob = await html2pdf()
+                        .set(options)
+                        .from(element)
+                        .outputPdf("blob")
+
+                    const orderNo = searchedOrder[i].orderNo
+                    zip.file(`${orderNo}.pdf`, pdfBlob)
+
+                    console.log(`Generated PDF: ${orderNo}`)
+
+
+                }
+
+                finally {
+                    element.style.display = previousDisplay
+                }
+
+
+
+            }
+
+            // here making zip archive file which contain pdf files  
+            const zipBlob = await zip.generateAsync({
+                type: "blob"
+            })
+
+            // here creating temporory url object linking to zip file generated 
+
+            const downloadUrl = URL.createObjectURL(zipBlob)
+
+            const link = document.createElement("a")
+
+            link.href = downloadUrl
+
+            //this creating file name 
+
+            link.download = "Nethu-BakeHouse-BulkPDF.zip"
+
+            // automaticallyclick
+            link.click()
+
+            setTimeout(() => {
+                URL.revokeObjectURL(downloadUrl)
+            }, 1000)
+
+
+
+        }
+        catch (error) {
+
+            console.error("bulk pdf generation failed", error)
+
+            alert("unable to generate bulk pdf")
+
+        }
+
+        finally {
+
+            setPdfBlkGenerating(false)
+
+        }
+
+
+    }
+
 
     return (
         <>
 
             <PrintOrder ref={printRef} printOrder={selectedOrder} />
             <ViewPdf ref={pdfRef} printOrder={selectedOrder} />
+
+
+            <div ref={blkPdf}
+                style={{
+                    position: "absolute",
+                    left: "-100000px",
+                    top: 0,
+                    width: "210mm"
+                }}>
+
+                {
+                    searchedOrder.map(order => (
+
+                        <div key={order.id} data-monthly-pdf>
+
+                            <ViewPdf printOrder={order} />
+
+                        </div>
+
+                    ))
+                }
+
+
+
+
+            </div>
 
             <div className={styles.mainDiv}>
 
@@ -331,7 +485,7 @@ function ViewOrdersComponent() {
                                                         <td colSpan={5}><h3>No Return Items For This Order</h3></td>
                                                     </tr>
 
-                                               </> )}
+                                                </>)}
 
 
 
@@ -350,6 +504,7 @@ function ViewOrdersComponent() {
                             <div className={styles.buttonPannel}>
 
                                 <button onClick={handlePrint}>Print Order</button>
+                                <button onClick={handleDownloadallPdf} disabled={pdfBlkGenerating}>Download All</button>
                                 <button onClick={handleDownloadPdf}>Download PDF</button>
 
                             </div>

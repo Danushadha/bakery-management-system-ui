@@ -241,7 +241,8 @@
 }
 .buttonPannel button{
 
-    width: 250px;
+    width:170px;
+    
     height: 40px;
     font-size: 1.3rem; 
     border: 2px solid #fff;
