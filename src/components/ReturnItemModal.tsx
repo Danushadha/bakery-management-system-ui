@@ -1,6 +1,6 @@
 import styles from "../components/styles/ReturnItemModal.module.css"
 import { useState, useEffect, useRef } from "react";
-import type { CombinedReturnItems, ReturnItemModalProps, ReturnITems, ReturnOrderConfirmDto } from "../utils/type";
+import type { CombinedReturnItems, ReturnItemModalProps, ReturnITems, ReturnOrderResponseDTO } from "../utils/type";
 import { saveReturnItems } from "../api/ReturnOrderApi"
 import RtnOdConModel from "../components/ReturnOrderConfirmationModule"
 
@@ -10,28 +10,11 @@ function ReturnItemModal({ openModel, closeModel, savedOrder, onRtnSaved }: Retu
     const [rtnItems, setRtnItems] = useState<ReturnITems[]>([])
     const [errorMsg, setErrorMsg] = useState<{ itemId: number; message: string } | null>(null)
     const [isSaving, setIsSaving] = useState<boolean>(false)
-    const [savedRtnOrdDtls, setSavedRtnOrdDtls] = useState<ReturnOrderConfirmDto | null>(null)
+    const [savedRtnOrdDtls, setSavedRtnOrdDtls] = useState<ReturnOrderResponseDTO | null>(null)
     const [saveSuccess, setSaveSuccess] = useState(false)
     const [noItemErMsg, setNoItemErMsg] = useState(false)
 
     const RtnSaveLockRef = useRef(false)
-
-
-
-    useEffect(() => {
-
-        if (openModel) {
-            setRtnItems([]);
-            setErrorMsg(null);
-        }
-
-    }, [openModel, savedOrder.orderId]);
-
-
-    if (!openModel) return null;
-
-
-
 
     const itemMap = new Map<number, CombinedReturnItems>()
 
@@ -45,6 +28,7 @@ function ReturnItemModal({ openModel, closeModel, savedOrder, onRtnSaved }: Retu
             price: item.price,
             morningQty: qty,
             eveningQty: 0,
+
             totalQty: qty
         })
 
@@ -86,6 +70,50 @@ function ReturnItemModal({ openModel, closeModel, savedOrder, onRtnSaved }: Retu
     const fltdCombinedItems = combinedItems.filter((item) => {
         return item.totalQty > 0
     })
+
+    useEffect(() => {
+
+        if (openModel) {
+            console.log("this is what coming to model ", savedOrder)
+
+
+
+            const savedReturns = savedOrder.returnOrder;
+
+            if (savedReturns && savedReturns.returnItemsResponseDTOS.length > 0) {
+
+                setRtnItems(
+
+                    savedReturns.returnItemsResponseDTOS.map(
+                        returnItem => {
+                            const originalitem = fltdCombinedItems.find(item => item.id === returnItem.itemId)
+
+                            return {
+                                ...(originalitem!),
+                                returnQty: returnItem.returnQty
+                            }
+
+                        }
+
+
+                    )
+
+                )
+            } else {
+                setRtnItems([])
+            }
+
+
+
+
+
+            setErrorMsg(null);
+        }
+
+    }, [openModel, savedOrder.orderId, savedOrder.returnOrder]);
+
+
+    if (!openModel) return null;
 
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>, item: CombinedReturnItems) => {
@@ -139,12 +167,15 @@ function ReturnItemModal({ openModel, closeModel, savedOrder, onRtnSaved }: Retu
 
         setRtnItems(prev => {
 
+
+            // here finding the existing item to update the return qty
             const existItem = prev.find(returnItem => returnItem.id === item.id)
 
             if (existItem) {
                 return prev.map(returnItem => returnItem.id === item.id ?
                     { ...returnItem, returnQty: qty }
                     : returnItem
+
 
                 )
             }
@@ -198,6 +229,7 @@ function ReturnItemModal({ openModel, closeModel, savedOrder, onRtnSaved }: Retu
 
 
         console.log("Return Items:", ReturnDataPayload);
+        console.log("what is returning to database", rtnItems)
 
         try {
 
@@ -205,11 +237,19 @@ function ReturnItemModal({ openModel, closeModel, savedOrder, onRtnSaved }: Retu
             setIsSaving(true);
 
             const response = await saveReturnItems(ReturnDataPayload)
-            console.log("return response data ",response.data)
+            console.log("return response data ", response.data)
+            //what send to confirmation modal
             setSavedRtnOrdDtls(response.data)
+
+            //what send to parent to update main order 
             onRtnSaved(response.data)
 
             setSaveSuccess(true)
+
+            setRtnItems([])
+            setNoItemErMsg(false)
+
+            setErrorMsg(null)
 
 
         }
@@ -221,10 +261,8 @@ function ReturnItemModal({ openModel, closeModel, savedOrder, onRtnSaved }: Retu
 
         finally {
             RtnSaveLockRef.current = false;
-            setRtnItems([])
-            setNoItemErMsg(false)
+
             setIsSaving(false)
-            setErrorMsg(null)
         }
 
 
@@ -335,7 +373,7 @@ function ReturnItemModal({ openModel, closeModel, savedOrder, onRtnSaved }: Retu
 
                                                         </div>
                                                         <input type="number" min="0" max={item.totalQty}
-                                                            value={rtnItems.find(returnitem => returnitem.id === item.id) ?.returnQty}
+                                                            value={rtnItems.find(returnitem => returnitem.id === item.id) ?.returnQty ?? ""}
                                                             onChange={(event) => handleChange(event, item)} />
 
                                                     </td>

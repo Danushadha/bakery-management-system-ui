@@ -24,14 +24,70 @@ function ReturnOrderConfirmationModule({ openModel, isClose, rtnOrder, isLoading
                     </div>
 
                     <div className={styles.modelBody}>
+
                         <div className={styles.modelBodyleft}>
-                            <h3>Total Return Qty. {rtnOrder ?.totalReturnQty}</h3>    
-                            <h3>Total Return Value Rs. {Number(rtnOrder ?.grandReturnTotal).toFixed(2)}</h3>
+
+                            <div className={styles.rtnConfmModelTbl}>
+                                <div className={styles.rtnConfmModelTblHd}>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Item</th>
+                                                <th>Qty</th>
+                                                <th>Value</th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+
+                                </div>
+                                <div className={styles.rtnConfmModelTblBd}>
+
+                                    {rtnOrder.returnItemsResponseDTOS.length > 0 && (
+
+                                        <>
+                                            <table>
+                                                <tbody>
+                                                    {rtnOrder.returnItemsResponseDTOS.map((rtnItm, index) => (
+                                                        <tr key={rtnItm.itemId}>
+                                                            <td>
+                                                                {index + 1}
+                                                            </td>
+                                                            <td>
+                                                                {rtnItm.itemName} <br />
+                                                                @Rs {Number(rtnItm.price).toFixed(2)}
+
+                                                            </td>
+                                                            <td>
+                                                                {rtnItm.returnQty}
+                                                            </td>
+                                                            <td>
+                                                                Rs. {Number(rtnItm.lineTotal).toFixed(2)}
+                                                            </td>
+
+                                                        </tr>
+
+                                                    ))}
+
+                                                </tbody>
+                                            </table>
+
+                                        </>
+
+                                    )
+                                    }
+
+
+                                </div>
+
+                            </div>
+                            <h3>Total Return Qty. {rtnOrder ?.totalRtnQty}</h3>
+                            <h3>Total Return Value Rs. {Number(rtnOrder ?.grandRtnTotal).toFixed(2)}</h3>
 
 
                         </div>
                         <div className={styles.modelBodyright}>
-                           <img src= {rtnImg} alt=""/>
+                            <img src={rtnImg} alt="" />
 
                         </div>
 

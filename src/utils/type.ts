@@ -47,9 +47,11 @@ export interface OrderedItemsResponseDto {
     shift: string;
 }
 export interface ReturnOrderResponseDTO {
+    returnOrderId:number
     grandRtnTotal: number;
     totalRtnQty: number;
     returnItemsResponseDTOS: {
+        itemId:number;
         itemName: string;
         returnQty: number;
         price: number;
@@ -105,30 +107,26 @@ export interface ReturnOrderData {
 
     orderId: number | null,
     orderNo: string,
-    morningItems: ItemData[],
+    morningItems: ItemData[],                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
     eveningItems: ItemData[],
     vehicle: VehicleDtls | null,
     orderDate: string
+    returnOrder:ReturnOrderResponseDTO | null
 }
 
-export interface ReturnOrderConfirmDto{
-    grandReturnTotal:number;
-    totalReturnQty:number;
-    
-}
 export interface ReturnItemModalProps {
 
     openModel: boolean,
     closeModel: () => void,
     savedOrder: ReturnOrderData
-    onRtnSaved: (details: ReturnOrderConfirmDto) => void;
+    onRtnSaved: (details: ReturnOrderResponseDTO) => void;
     
 }
 export interface ReturnOrderConfirmationModuleProps{
     openModel: boolean,
     isLoading:boolean,
     isClose: () => void,
-    rtnOrder: ReturnOrderConfirmDto
+    rtnOrder: ReturnOrderResponseDTO
     
 
 }

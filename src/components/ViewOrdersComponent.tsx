@@ -144,7 +144,7 @@ function ViewOrdersComponent() {
             margin: 0,
             image: {
                 type: "jpeg" as const,
-                quality: 1
+                quality: 2
             },
             html2canvas: {
                 scale: 2,
@@ -252,6 +252,8 @@ function ViewOrdersComponent() {
             <ViewPdf ref={pdfRef} printOrder={selectedOrder} />
 
 
+
+
             <div ref={blkPdf}
                 style={{
                     position: "absolute",
@@ -278,6 +280,20 @@ function ViewOrdersComponent() {
             </div>
 
             <div className={styles.mainDiv}>
+
+                {pdfBlkGenerating && (<>
+
+                    <div className={styles.pdfgrenMdl}>
+                        <h1>Please Wait We Are Generatng Your File  </h1>
+
+                        <div className={styles.spinner}></div>
+
+                        <h2>Your Download Will Available Soon</h2>
+                    </div>
+
+                </>)
+
+                }
 
 
                 <div className={styles.orderSelectDiv}>

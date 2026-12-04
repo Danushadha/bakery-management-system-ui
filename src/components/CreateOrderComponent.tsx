@@ -1,7 +1,7 @@
 import styles from "./styles/CreateOrderComponent.module.css"
 import { useState, useEffect, useRef } from "react"
 import { useReactToPrint } from "react-to-print"
-import type { ItemData, VehicleDtls, PrintOrderData, ReturnOrderConfirmDto, ReturnOrderResponseDTO } from "../utils/type"
+import type { ItemData, VehicleDtls, PrintOrderData, ReturnOrderResponseDTO } from "../utils/type"
 import { getAllItems } from "../api/itemApi"
 import { getAllVcl } from "../api/vhclApi"
 import { saveMorningOrder } from "../api/orderApi"
@@ -28,7 +28,6 @@ function CreateOrderComponent() {
     const [confirmationOrderNo, setConfirmationOrderNo] = useState("")
     const [openRtnModel, setOpenRtnModel] = useState(false)
 
-    const [savedRtnOrd, setSavedRtnOrd] = useState<ReturnOrderConfirmDto | null>(null)
 
     const isSaving = savingShift !== null;
 
@@ -163,9 +162,9 @@ function CreateOrderComponent() {
 
                 clearOrder(vehicle)
             }
-
-
         }
+
+
         catch (error) {
 
             console.error("cannot find Vehicle", error)
@@ -222,30 +221,25 @@ function CreateOrderComponent() {
         }))
 
         if (savedOrder.returnOrderResponseDTO != null) {
-            setSavedRtnOrd({
-                grandReturnTotal: savedOrder.returnOrderResponseDTO.grandRtnTotal,
-                totalReturnQty: savedOrder.returnOrderResponseDTO.totalRtnQty
 
-            })
-            
+
             //setting the value of returns what coming from DB backnd 
-            
+
             setOrder(prev => ({
                 ...prev,
                 returnOrder: savedOrder.returnOrderResponseDTO
             }))
+
         }
         else {
 
-            setSavedRtnOrd(null)
+
 
             setOrder(prev => ({
                 ...prev,
                 returnOrder: null
             }));
         }
-
-
 
         setPrintOrder(savedOrder)
 
@@ -260,6 +254,7 @@ function CreateOrderComponent() {
             orderNo: "",
             vehicle,
             orderStatus: "",
+            returnOrder: null,
 
             morningItems: prev.morningItems.map(item => ({
                 ...item,
@@ -272,7 +267,7 @@ function CreateOrderComponent() {
             })),
         }))
 
-        setSavedRtnOrd(null)
+
     }
 
 
@@ -299,6 +294,7 @@ function CreateOrderComponent() {
 
 
             return {
+
                 ...prev,
                 morningItems: shift === "morning" ? updatedItems : prev.morningItems,
                 eveningItems: shift === "evening" ? updatedItems : prev.eveningItems
@@ -423,10 +419,7 @@ function CreateOrderComponent() {
     const vehicleRent = getVehicleRentDisplay();
     const grandTotal = morningTotal + eveningTotal + vehicleRent;
 
-    const finalGrandTotal = grandTotal - Number(savedRtnOrd ?.grandReturnTotal ?? 0)
-
-
-
+    const finalGrandTotal = grandTotal - Number(order ?.returnOrder ?.grandRtnTotal ?? 0)
 
     const saveorderMorning = async () => {
 
@@ -700,6 +693,19 @@ function CreateOrderComponent() {
 
     }
 
+    const handleSvdRtnOrd = (savedRtnOrder: ReturnOrderResponseDTO) => {
+
+        setOrder(prev => ({
+
+            ...prev,
+            returnOrder: savedRtnOrder
+
+
+        }))
+
+
+    }
+
     return (
         <>
 
@@ -717,7 +723,7 @@ function CreateOrderComponent() {
                 openModel={openRtnModel}
                 closeModel={() => setOpenRtnModel(false)}
                 savedOrder={order}
-                onRtnSaved={setSavedRtnOrd}
+                onRtnSaved={handleSvdRtnOrd}
 
             />
 
@@ -997,8 +1003,8 @@ function CreateOrderComponent() {
 
                         <div className={styles.indShftTtlPnlTxt}>
                             <p>Total Returns </p>
-                            <p>{Number(savedRtnOrd ?.totalReturnQty ?? 0)} Items</p>
-                            <h1>Rs. {Number(savedRtnOrd ?.grandReturnTotal ?? 0).toFixed(2)}</h1>
+                            <p>{Number(order ?.returnOrder ?.totalRtnQty ?? 0)} Items</p>
+                            <h1>Rs. {Number(order ?.returnOrder ?.grandRtnTotal ?? 0).toFixed(2)}</h1>
 
                         </div>
 
@@ -1028,12 +1034,23 @@ function CreateOrderComponent() {
                 <div className={styles.mainBtnPannel}>
                     <button className={styles.mainBtnPannelBtn} onClick={handleReturn}>Returns</button>
                     <button className={styles.mainBtnPannelBtn} onClick={() => closeOrder()} >Close Order</button>
-                    <button className={styles.mainBtnPannelBtn} onClick={handlePrint}>Print Order</button>
 
+                    <div className={styles.tooltipContainer}>
+                        <button
+                            className={styles.mainBtnPannelBtn}
+                            onClick={handlePrint}
+                        >
+                            Print Order
+                    </button>
+
+                        <span className={styles.tooltipText}>
+                            please note that print order button works perfectly only if order is closed and for previously saved data Only 
+                     </span>
+                    </div>
                 </div>
 
             </div>
-            
+
 
         </>
     )
