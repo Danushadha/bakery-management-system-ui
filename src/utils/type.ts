@@ -146,3 +146,18 @@ export interface ReturnIemRequestDto {
     returnItems:ReturnIemRequests[];
 
 }
+
+export interface ItemSaleDetailReportResponseDTO{
+
+    itemName:string;
+    itemId :number;
+    orderNo:string;
+    totalQty:number;
+    orderDate:string;
+}
+
+export interface ReportItemSales{
+    rsltsFrom:string;
+    rsltsTo:string;
+    itemsSales : ItemSaleDetailReportResponseDTO[]
+}

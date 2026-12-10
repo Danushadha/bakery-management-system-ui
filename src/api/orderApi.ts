@@ -29,7 +29,7 @@ export const getOrderByVehicleAndDate = async (vehicleId: number, orderDate: str
     export const getOrderByDate = async ( startDate: string, endDate: string) => {
     
         return await api.get("/api/orderControler/getOrders", {
-            params: {
+            params: {  
                 startDate,
                 endDate
             }
