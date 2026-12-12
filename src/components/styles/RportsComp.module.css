@@ -27,7 +27,8 @@
 }
 
 .SaleItemCont{
-    width: 100%;
+    width: calc(100% - 10px);
+    
     height: 400px;
     margin-top: 20px;
     border-radius: 15px;
@@ -50,7 +51,7 @@
 
 .calendarDiv{
     
-    width: 260px;
+    width: 250px;
     height: 100%;
     padding-right: 10px;
    
@@ -149,7 +150,7 @@
 
 
 .tableDiv{
-    width: 500px;
+    width: 380px;
     height: 100%;
     padding: 10px;
     border-right: 2px solid #fff;
@@ -176,21 +177,20 @@
 }
 
 .itemSaleDivHd table th:nth-child(1){
-    text-align: left;
-    
-    width: 38px;
+    text-align: center;
+     width: 30px;
     
 }
 .itemSaleDivHd table th:nth-child(2){
-    text-align: left;
-    width: 150px;
+    text-align: center;
+    width: 250px;
    
     
 }
 .itemSaleDivHd table th:nth-child(3){
-    text-align: left;
-    width: 110px;
-    
+    text-align: center;
+    width: 140px;
+   
 }
 
 .itemSaleDivHd table th:nth-child(4){
@@ -210,6 +210,13 @@
     width: 100%;
 }
 
+.itemSaleDivBd table td:nth-child(2){
+    text-align: left;
+    font-size: 1.2rem;
+    width: 240px;
+   
+    
+}
 .itemSaleDivBd table td:nth-child(3){
     text-align: left;
     
@@ -217,4 +224,40 @@
 
 .chartDiv{
      padding: 10px;
+     width: 550px;
+     display: flex;
+     flex-direction: column;
+     gap: 10px;
+    
+}
+.chartMainTable{
+   
+    width: 210px;
+    height: 280px;
+}
+
+.chtMnTbHd table{
+    width: 100%;
+}
+
+
+.chtMnTbHd table thead th:nth-child(2){
+    text-align: right;
+    
+}
+
+
+.chtMnTbBd{
+    height: 250px;
+   
+    overflow-y: scroll;
+
+}
+.chtMnTbBd table{
+    width: 100%;
+}
+
+.chtMnTbBd table tbody td:nth-child(2){
+    text-align: right;
+
 }

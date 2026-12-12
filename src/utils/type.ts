@@ -150,10 +150,9 @@ export interface ReturnIemRequestDto {
 export interface ItemSaleDetailReportResponseDTO{
 
     itemName:string;
-    itemId :number;
-    orderNo:string;
+    itemId :number;    
     totalQty:number;
-    orderDate:string;
+   
 }
 
 export interface ReportItemSales{

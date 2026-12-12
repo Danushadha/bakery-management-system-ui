@@ -14,6 +14,13 @@ function RportsComp() {
     const [searchedData, setSearchedData] = useState<ReportItemSales | null>(null)
 
 
+    const totalQtys = searchedData ?.itemsSales.reduce((total, item) => {
+        return total + item.totalQty
+    }, 0) ?? 0
+
+    
+
+
     const handleSearch = async () => {
 
 
@@ -47,7 +54,7 @@ function RportsComp() {
                 setErrorMsg("No Record Available")
                 setSearchedData(null)
                 return
-            
+
             }
 
             setSearchedData(response.data)
@@ -152,10 +159,9 @@ function RportsComp() {
                                         <thead>
                                             <tr>
                                                 <th>#</th>
-                                                <th>Order No</th>
                                                 <th>Item Name</th>
                                                 <th>Qty.</th>
-                                                <th>Order  Date</th>
+
                                             </tr>
                                         </thead>
 
@@ -168,17 +174,17 @@ function RportsComp() {
                                     <table>
                                         <tbody>
 
-                                            {searchedData.itemsSales.map((item, index) =>
+                                            {[...searchedData.itemsSales]
+                                                .sort((a, b) => b.totalQty - a.totalQty)
+                                                .map((item, index) =>
 
-                                                <tr key={`${item.orderNo}-${item.itemId}`}>
-                                                    <td>{index + 1}</td>
-                                                    <td>{item.orderNo}</td>
-                                                    <td>{item.itemName}</td>
-                                                    <td>{item.totalQty}</td>
-                                                    <td>{item.orderDate}</td>
+                                                    <tr key={index}>
+                                                        <td>{index + 1}</td>
+                                                        <td>{item.itemName}</td>
+                                                        <td>{item.totalQty}</td>
 
-                                                </tr>
-                                            )
+                                                    </tr>
+                                                )
 
                                             }
 
@@ -197,6 +203,51 @@ function RportsComp() {
                         </div>
                         <div className={styles.chartDiv}>
                             <h3> Percentage </h3>
+
+                            <div className={styles.chartMainTable}>
+
+                                <div className={styles.chtMnTbHd}>
+
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Item Name</th>
+                                                <th>Percentage</th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+
+                                </div>
+
+                                <div className={styles.chtMnTbBd}>
+
+                                    <table>
+                                        <tbody>
+                                            {
+                                                [...searchedData.itemsSales]
+                                                    .sort((a, b) => b.totalQty - a.totalQty)
+                                                    .map((item) =>
+
+                                                        <tr key={item.itemId}>
+
+                                                            <td>{item.itemName}</td>
+
+                                                            <td>
+                                                                {totalQtys > 0
+                                                                    ? ((item.totalQty / totalQtys) * 100).toFixed(0) + "%"
+                                                                    : "0.00%"
+                                                                }
+                                                            </td>
+
+                                                        </tr>
+                                                    )
+                                            }
+                                        </tbody>
+                                    </table>
+
+                                </div>
+
+                            </div>
 
                         </div>
 
