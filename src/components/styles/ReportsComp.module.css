@@ -146,11 +146,15 @@
     padding: 5px;
     color: #fff;
     background-color: cadetblue;
+    transition: 0.3s ease-in-out;
+}
+.searchBtn:hover{
+    transform: scaleX(1.2)
 }
 
 
 .tableDiv{
-    width: 380px;
+    width: 390px;
     height: 100%;
     padding: 10px;
     border-right: 2px solid #fff;
@@ -223,14 +227,28 @@
 }
 
 .chartDiv{
-     padding: 10px;
-     width: 550px;
+     padding: 10px 5px;
+     width: 510px;
      display: flex;
      flex-direction: column;
+     
      gap: 10px;
     
+
+}
+.chartDiv h3{
+    text-align: center;
+}
+
+.chartDivContent{
+    display: flex;
+    gap: 10px;
+  
+    height: 290px;
+   
 }
 .chartMainTable{
+   
    
     width: 210px;
     height: 280px;
@@ -260,4 +278,40 @@
 .chtMnTbBd table tbody td:nth-child(2){
     text-align: right;
 
+}
+
+.donughtChtSide{
+   
+    width: 400px;
+    
+    overflow:scroll;
+}
+
+.donughtChtSide h4 {
+    
+    text-align: end;
+}
+
+.dwnloadBtn{
+    background:transparent;
+    border: none;
+    border: 2px solid #fff;
+    border-radius: 20px;
+    padding: 8px;
+    width: 250px;
+    color: #fff;
+    font-size: 1rem;
+    transition: 0.3s ease-in-out;
+    
+}
+.dwnloadBtn:hover{
+    background: #fff;
+    transform: scaleX(1.1);
+    color: rgb(0, 0, 0);
+}
+.reportBtnPnl{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }
